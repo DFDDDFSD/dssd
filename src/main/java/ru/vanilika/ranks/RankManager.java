@@ -67,18 +67,22 @@ public final class RankManager {
             yaml.load(playersFile);
             ConfigurationSection section = yaml.getConfigurationSection("players");
             if (section != null) {
-                for (String key : section.getKeys(false)) {
-                    ConfigurationSection s = section.getConfigurationSection(key);
+                for (String playerKey : section.getKeys(false)) {
+                    ConfigurationSection s = section.getConfigurationSection(playerKey);
                     if (s == null) continue;
                     try {
-                        UUID id = UUID.fromString(key);
+                        UUID id = UUID.fromString(playerKey);
                         Member m = new Member();
                         m.name = s.getString("name", "?");
                         m.group = s.getString("group");
                         m.expires = s.getLong("expires", 0);
                         m.lastDaily = s.getLong("daily", Long.MIN_VALUE);
                         ConfigurationSection cds = s.getConfigurationSection("cooldowns");
-                        if (cds != null) for (String key : cds.getKeys(false)) m.cooldowns.put(key, cds.getLong(key));
+                        if (cds != null) {
+                            for (String cdKey : cds.getKeys(false)) {
+                                m.cooldowns.put(cdKey, cds.getLong(cdKey));
+                            }
+                        }
                         if (m.group != null) members.put(id, m);
                     } catch (IllegalArgumentException ignored) {
                     }
@@ -125,7 +129,11 @@ public final class RankManager {
             g.onGet = s.getStringList("on-get-commands");
             g.daily = s.getStringList("daily-commands");
             ConfigurationSection cd = s.getConfigurationSection("cooldowns");
-            if (cd != null) for (String key : cd.getKeys(false)) g.cooldowns.put(key.toLowerCase(Locale.ROOT), cd.getLong(key));
+            if (cd != null) {
+                for (String cdKey : cd.getKeys(false)) {
+                    g.cooldowns.put(cdKey.toLowerCase(Locale.ROOT), cd.getLong(cdKey));
+                }
+            }
             loaded.put(g.id, g);
         }
         if (!loaded.containsKey("default")) {
@@ -174,7 +182,7 @@ public final class RankManager {
 
     // ---------- права ----------
 
-    /** Итоговые права ранга вместе суцуфц правами "default" и родителей. */
+    /** Итоговые права ранга вместе с правами "default" и родителей. */
     Map<String, Boolean> effective(Group group) {
         Map<String, Boolean> out = new LinkedHashMap<>();
         Set<String> seen = new HashSet<>();
